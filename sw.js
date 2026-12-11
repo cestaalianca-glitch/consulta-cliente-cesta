@@ -3,8 +3,8 @@
 // Supabase no aparelho. Os DADOS dos clientes ficam no IndexedDB (ver index.html), não aqui.
 // Página e arquivos: tenta a internet primeiro (pega versão nova), cai pra cópia se não tiver sinal.
 // Biblioteca do Supabase (CDN): cópia primeiro. Chamadas ao banco/login (supabase.co): nunca guardadas.
-const VERSAO = 'consulta-v2';
-const ARQUIVOS = ['./', './index.html', './config.js', './login-gate.js', './manifest-consulta.json', './icon-192.png', './icon-512.png'];
+const VERSAO = 'consulta-v3';
+const ARQUIVOS = ['./', './index.html', './config.js', './login-gate.js', './alianca.css', './fontes/ibm-plex-sans-400.woff2', './fontes/ibm-plex-sans-600.woff2', './fontes/ibm-plex-mono-400.woff2', './manifest-consulta.json', './icon-192.png', './icon-512.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
 self.addEventListener('install', (e) => {

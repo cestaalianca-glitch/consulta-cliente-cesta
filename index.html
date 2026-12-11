@@ -2,179 +2,92 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1b40">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest-consulta.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Consulta de Cliente — Aliança Comércio</title>
+<title>Consulta de Cliente — Aliança</title>
+<link rel="stylesheet" href="alianca.css">
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
-    background: #f2f4f8;
-    color: #1a1a2e;
-  }
-
-  /* --- login (Supabase Auth de verdade, mesma conta/senha do resto do ecossistema) --- */
-  #gateLogin, #gateNovaSenha {
-    position: fixed; inset: 0; background: #0d1b40; color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; z-index: 9999; text-align: center; padding: 20px;
-  }
+  /* Só o que o kit não tem: telas de entrada por cima do app e a marca de risco no cartão. */
+  .tela-entrada { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--al-e3); padding: var(--al-e5); text-align: center; background: var(--al-marinho); color: var(--al-claro); overflow: auto; }
   #gateNovaSenha { display: none; }
-  #gateLogin .titulo, #gateNovaSenha .titulo { font-size: 19px; font-weight: bold; }
-  #gateLogin .sub, #gateNovaSenha .sub { font-size: 13px; color: #b8c0d8; max-width: 280px; }
-  #gateLogin input, #gateNovaSenha input {
-    padding: 14px 16px; border-radius: 8px; border: none; font-size: 17px; width: 240px; text-align: center;
-  }
-  #gateLogin button, #gateNovaSenha button {
-    padding: 14px 22px; border-radius: 8px; border: none; background: #f2b705; color: #0d1b40;
-    font-weight: bold; font-size: 16px; cursor: pointer; width: 240px;
-  }
-  #erroLogin, #erroNovaSenha { color: #ff8a8a; font-size: 13px; display: none; }
-  #msgReset { color: #9ee6a8; font-size: 13px; display: none; max-width: 280px; }
-  #linkEsqueciSenha { color: #b8c0d8; font-size: 12px; text-decoration: underline; }
-
-  /* --- app --- */
-  #conteudo { display: none; min-height: 100vh; }
-  header {
-    background: #0d1b40; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 10;
-  }
-  header h1 { font-size: 16px; margin: 0 0 2px; }
-  header .meta { font-size: 11px; color: #b8c0d8; }
-  header .linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  #btnAtualizar {
-    font: inherit; font-size: 12px; font-weight: bold; padding: 8px 12px; border-radius: 99px; border: 1px solid #3a4a78;
-    background: transparent; color: #fff; white-space: nowrap; cursor: pointer;
-  }
-  #btnAtualizar:disabled { color: #b8c0d8; cursor: default; }
+  .tela-entrada .al-campo__entrada, .tela-entrada .al-botao { width: 100%; max-width: 320px; }
+  .tela-entrada .al-campo__entrada { color: var(--al-texto); text-align: center; }
+  .tela-entrada .al-link { color: var(--al-claro); }
+  .tela-entrada .al-apoio { color: var(--al-claro-apoio); max-width: 300px; }
+  #erroLogin, #erroNovaSenha { display: none; color: #ffb4b4; max-width: 300px; }
+  #msgReset { display: none; color: #b8f0c0; max-width: 300px; }
+  #conteudo { display: none; }
+  #conteudo[style*="block"] { display: flex !important; }
+  #avisoAtualizacao { display: none; }
+  #avisoAtualizacao.velho, #avisoAtualizacao.info { display: flex; }
+  #offlineAviso { display: none; }
+  body.offline #offlineAviso { display: flex; }
   #btnAtualizar .gira { display: inline-block; animation: gira 1.2s linear infinite; }
   @keyframes gira { to { transform: rotate(360deg); } }
-  #avisoAtualizacao { display: none; font-size: 12px; font-weight: bold; padding: 8px 16px; text-align: center; }
-  #avisoAtualizacao.velho { display: block; background: #d03b3b; color: #fff; }
-  #avisoAtualizacao.info { display: block; background: #e8edf8; color: #0d1b40; font-weight: normal; }
-
-  #offlineAviso {
-    display: none; background: #8a6300; color: #fff; text-align: center;
-    font-size: 12px; font-weight: bold; padding: 6px; position: sticky; top: 0; z-index: 11;
-  }
-  body.offline #offlineAviso { display: block; }
-
-  main { padding: 14px; max-width: 640px; margin: 0 auto; }
-
-  .searchBox {
-    background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08);
-    margin-bottom: 14px;
-  }
-  .searchBox label { font-size: 12px; color: #667; font-weight: bold; display: block; margin-bottom: 8px; }
-  .modos { display: flex; gap: 6px; margin-bottom: 10px; }
-  .modos button {
-    flex: 1; padding: 10px 6px; border: 2px solid #dde; background: #fff; border-radius: 8px;
-    font-size: 13px; font-weight: bold; color: #556; cursor: pointer;
-  }
-  .modos button.ativo { background: #0d1b40; border-color: #0d1b40; color: #fff; }
-  .searchBox input {
-    width: 100%; padding: 14px 14px; font-size: 20px; border: 2px solid #dde; border-radius: 10px;
-    letter-spacing: 0.5px;
-  }
-  .searchBox input:focus { outline: none; border-color: #0d1b40; }
-  .searchBox input:disabled { opacity: 0.5; background: #f2f2f5; }
-  .hint { font-size: 11.5px; color: #889; margin-top: 8px; }
-
-  .resultCount { font-size: 12.5px; color: #667; margin: 4px 2px 10px; }
-
-  .card {
-    background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 5px solid #ccc;
-  }
-  .card.risco-alto { border-left-color: #d1372e; }
-  .card.risco-medio { border-left-color: #d19a00; }
-  .card.risco-baixo { border-left-color: #2a9d4a; }
-
-  .card .nome { font-size: 16.5px; font-weight: bold; margin-bottom: 6px; }
-  .card .linha { font-size: 13.5px; color: #334; margin-bottom: 3px; line-height: 1.4; }
-  .card .similar { font-size: 11px; color: #a8241c; font-weight: bold; margin-bottom: 4px; }
-
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .stat { background: #f6f7fa; border-radius: 8px; padding: 8px 10px; }
-  .stat .rotulo { font-size: 10.5px; color: #778; font-weight: bold; text-transform: uppercase; }
-  .stat .valor { font-size: 14.5px; font-weight: bold; color: #1a1a2e; }
-  .stat.q-boa .valor { color: #1c7a37; }
-  .stat.q-media .valor { color: #8a6300; }
-  .stat.q-ruim .valor { color: #a8241c; }
-
-  .divida {
-    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 14.5px; font-weight: 700;
-  }
-  .divida.ok { background: #eaf7ee; color: #1c7a37; }
-  .divida.atencao { background: #fff3d6; color: #8a6300; }
-  .divida.risco { background: #fbe7e5; color: #a8241c; }
-
-  .semResultado {
-    background: #fff; border-radius: 12px; padding: 24px 18px; text-align: center;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08);
-  }
-  .semResultado.novo { border-top: 4px solid #2a9d4a; }
-  .semResultado .titulo { font-size: 16px; font-weight: bold; margin-bottom: 6px; }
-  .semResultado .sub { font-size: 13px; color: #667; }
-
-  .vazio { text-align: center; color: #99a; font-size: 13px; padding: 30px 0; }
-  .carregando { text-align: center; color: #99a; font-size: 13px; padding: 30px 0; }
-
-  footer { text-align: center; padding: 20px; color: #99a; font-size: 11px; }
+  @media (prefers-reduced-motion: reduce) { #btnAtualizar .gira { animation: none; } }
+  #btnSair { min-width: 48px; justify-content: flex-end; }
+  .al-risco-alto { border-left: 6px solid var(--al-critico); }
+  .al-risco-medio { border-left: 6px solid var(--al-atencao); }
+  .al-risco-baixo { border-left: 6px solid var(--al-bom); }
 </style>
 </head>
-<body>
+<body class="al al-rua">
 
-<div id="gateLogin">
-  <div class="titulo">Aliança Comércio — Acesso Restrito</div>
-  <div class="sub">Consulta de cadastro de clientes.</div>
-  <input id="inputEmail" type="email" placeholder="E-mail" autocomplete="username" autofocus>
-  <input id="inputSenha" type="password" placeholder="Senha" autocomplete="current-password">
-  <button id="btnEntrar">Entrar</button>
-  <a id="linkEsqueciSenha" href="#">Esqueci minha senha</a>
-  <div id="erroLogin"></div>
-  <div id="msgReset"></div>
+<div id="gateLogin" class="tela-entrada">
+  <h1 class="al-pergunta">Consulta de Cliente</h1>
+  <p class="al-apoio">Entre com seu e-mail e sua senha.</p>
+  <input id="inputEmail" class="al-campo__entrada" type="email" placeholder="E-mail" autocomplete="username" aria-label="E-mail" autofocus>
+  <input id="inputSenha" class="al-campo__entrada" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha">
+  <button id="btnEntrar" class="al-botao al-botao--principal" type="button">Entrar</button>
+  <a id="linkEsqueciSenha" class="al-link" href="#">Esqueci a senha</a>
+  <div id="erroLogin" role="alert"></div>
+  <div id="msgReset" role="status"></div>
 </div>
 
-<div id="gateNovaSenha">
-  <div class="titulo">Criar senha nova</div>
-  <div class="sub">Digite a nova senha que você vai usar daqui pra frente.</div>
-  <input id="inputNovaSenha" type="password" placeholder="Senha nova (mín. 6 caracteres)" autocomplete="new-password">
-  <button id="btnSalvarNovaSenha">Salvar senha nova</button>
-  <div id="erroNovaSenha"></div>
+<div id="gateNovaSenha" class="tela-entrada">
+  <h1 class="al-pergunta">Criar senha nova</h1>
+  <p class="al-apoio">Digite a senha que você vai usar daqui para frente.</p>
+  <input id="inputNovaSenha" class="al-campo__entrada" type="password" placeholder="Senha nova (6 letras ou mais)" autocomplete="new-password" aria-label="Senha nova">
+  <button id="btnSalvarNovaSenha" class="al-botao al-botao--principal" type="button">Salvar</button>
+  <div id="erroNovaSenha" role="alert"></div>
 </div>
 
-<div id="conteudo">
-  <div id="offlineAviso">📴 Sem internet — usando dados salvos no celular</div>
-  <header>
-    <div class="linha">
-      <div>
-        <h1>Consulta de Cliente</h1>
-        <div class="meta">Aliança Comércio · dados de <span id="dataGerado"></span> · <a href="#" id="recarregarTudo">recarregar tudo</a></div>
-      </div>
-      <button type="button" id="btnAtualizar" disabled>↻ Atualizar</button>
+<div id="conteudo" class="al-app">
+  <div id="offlineAviso" class="al-aviso al-aviso--rede" role="status">
+    <svg class="al-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1l22 22M16.7 11.1A11 11 0 0 1 22 12.6M5 12.6a11 11 0 0 1 5.2-2.4M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></svg>
+    <div class="al-pilha"><span class="al-forte">Sem internet.</span><span class="al-apoio">Você vê os dados que ficaram no celular.</span>
+      <button type="button" class="al-botao al-botao--claro" data-acao="tentar">Tentar de novo</button></div>
+  </div>
+  <header class="al-topo">
+    <div class="al-fila">
+      <h1 class="al-topo__titulo">Consulta de Cliente</h1>
+      <button type="button" id="btnSair" class="al-topo__acao">Sair</button>
+    </div>
+    <div class="al-fila">
+      <span class="al-mono">Atualizado <span id="dataGerado">…</span></span>
+      <button type="button" id="btnAtualizar" class="al-botao al-botao--claro" disabled>Atualizar</button>
     </div>
   </header>
-  <div id="avisoAtualizacao"></div>
-  <main>
-    <div class="searchBox">
-      <label>Buscar por</label>
-      <div class="modos">
-        <button type="button" data-modo="cpf" class="ativo">CPF</button>
-        <button type="button" data-modo="nome">Nome</button>
-        <button type="button" data-modo="endereco">Endereço</button>
+  <div id="avisoAtualizacao" class="al-aviso" role="status"></div>
+  <main class="al-corpo">
+    <section class="al-cartao"><div class="al-cartao__corpo al-pilha">
+      <p class="al-pergunta">Buscar por</p>
+      <div class="al-filtros modos">
+        <button type="button" class="al-bolha" data-modo="cpf" aria-pressed="true">CPF</button>
+        <button type="button" class="al-bolha" data-modo="nome" aria-pressed="false">Nome</button>
+        <button type="button" class="al-bolha" data-modo="endereco" aria-pressed="false">Endereço</button>
       </div>
-      <input id="busca" type="text" inputmode="numeric" placeholder="Digite o CPF" autocomplete="off">
-      <div class="hint" id="hintBusca">Pode digitar com ou sem pontuação.</div>
-    </div>
-    <div id="resultados"><div class="carregando">Carregando dados...</div></div>
+      <input id="busca" class="al-campo__entrada al-campo__entrada--numero" type="text" inputmode="numeric" placeholder="Digite o CPF" autocomplete="off" aria-label="Buscar cliente">
+      <p class="al-apoio" id="hintBusca">Pode digitar com ou sem pontuação.</p>
+    </div></section>
+    <div id="resultados"><div class="al-carregando" aria-live="polite"><div class="al-osso"></div><div class="al-osso al-osso--medio"></div><div class="al-osso al-osso--curto"></div></div></div>
+    <p class="al-apoio al-centro">Uso interno. Não passe o link nem a senha para ninguém.<br><a href="#" id="recarregarTudo" class="al-link">Baixar tudo de novo</a></p>
   </main>
-  <footer>Uso interno — não compartilhar o link ou a senha.</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -271,14 +184,14 @@
     DATA = prepararDados(lista);
     salvarCopia({ dados: lista, atualizadoEm: atualizadoEm, v: 2 });
     mostrarDataDados(atualizadoEm, false);
-    document.getElementById('resultados').innerHTML = '<div class="vazio">Digite pra começar a buscar.</div>';
+    document.getElementById('resultados').innerHTML = '<div class="al-vazio"><p class="al-forte">Digite o CPF, o nome ou o endereço.</p><p class="al-apoio">O cliente aparece aqui.</p></div>';
     return true;
   }
 
   async function carregarDados(db, forcarTudo) {
     var copia = forcarTudo ? null : await lerCopia();
     if (copia && copia.dados && copia.dados.length >= 1000 && copia.atualizadoEm) {
-      document.getElementById('dataGerado').textContent = 'carregando...';
+      document.getElementById('dataGerado').textContent = '…';
       buscaInput.disabled = true;
       try { if (await sincronizarPorDiferenca(db, copia)) { buscaInput.disabled = false; return; } } catch (e) { /* cai para a carga completa */ }
     }
@@ -294,7 +207,7 @@
     // de fim — usar o total real que o Supabase informa (count: 'exact') e só parar
     // quando já tiver carregado esse total, não importa quantas páginas isso leve.
     var TAMANHO_PAGINA = 2000;
-    document.getElementById('dataGerado').textContent = 'carregando...';
+    document.getElementById('dataGerado').textContent = '…';
     buscaInput.disabled = true; // trava a busca até o dado terminar de carregar (evita buscar em base vazia/parcial)
     try {
       // 1ª página: pede o total real junto (count: 'exact'), e repara quantas linhas
@@ -335,15 +248,15 @@
       DATA = prepararDados(todos);
       salvarCopia({ dados: todos, atualizadoEm: atualizadoEm, v: 2 });
       mostrarDataDados(atualizadoEm, false);
-      document.getElementById('resultados').innerHTML = '<div class="vazio">Digite pra começar a buscar.</div>';
+      document.getElementById('resultados').innerHTML = '<div class="al-vazio"><p class="al-forte">Digite o CPF, o nome ou o endereço.</p><p class="al-apoio">O cliente aparece aqui.</p></div>';
     } catch (err) {
       var obj = await lerCopia();
       if (obj && obj.dados && obj.dados.length) {
         DATA = prepararDados(obj.dados);
         mostrarDataDados(obj.atualizadoEm || '', true);
-        document.getElementById('resultados').innerHTML = '<div class="vazio">Digite pra começar a buscar.</div>';
+        document.getElementById('resultados').innerHTML = '<div class="al-vazio"><p class="al-forte">Digite o CPF, o nome ou o endereço.</p><p class="al-apoio">O cliente aparece aqui.</p></div>';
       } else {
-        document.getElementById('resultados').innerHTML = '<div class="semResultado"><div class="titulo">Sem conexão e sem dados salvos</div><div class="sub">Conecte à internet pelo menos uma vez pra usar offline depois.</div></div>';
+        document.getElementById('resultados').innerHTML = '<div class="al-aviso al-pilha"><span class="al-forte">Não deu para buscar os clientes.</span><span class="al-apoio">Ligue a internet uma vez para o celular guardar os dados.</span><button type="button" class="al-botao al-botao--principal" data-acao="tentar">Tentar de novo</button></div>';
       }
     }
     buscaInput.disabled = false;
@@ -363,34 +276,41 @@
     return 'q-ruim';
   }
 
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]; }); }
+  function dinheiroHtml(v) {
+    var p = v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}).split(',');
+    return '<span class="al-dinheiro"><small>R$</small>' + p[0] + '<small>,' + p[1] + '</small></span>';
+  }
   function cardHtml(c, mostrarSimilar) {
     var enderecoCompleto = [c.end, c.num, c.bairro].filter(Boolean).join(', ');
-
-    var dividaHtml;
+    var situacao;
     if (c.devQtd > 0) {
-      var vlrFmt = c.devVlr.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
-      var nivel = c.devDias > 60 ? 'risco' : 'atencao';
-      var diasTxt = c.devDias > 0 ? (' · ' + c.devDias + ' dias em aberto') : '';
-      dividaHtml = '<div class="divida ' + nivel + '">💰 DEVE — R$ ' + vlrFmt + diasTxt + '</div>';
+      var grave = c.devDias > 60;
+      var diasTxt = c.devDias > 0 ? ('Em aberto há ' + c.devDias + ' dias') : 'Em aberto';
+      situacao = '<h3 class="al-situacao al-resposta al-situacao--' + (grave ? 'critico' : 'atencao') + '">Deve</h3>' +
+        '<p>' + dinheiroHtml(c.devVlr) + '</p><p class="al-apoio">' + diasTxt + '</p>';
     } else {
-      dividaHtml = '<div class="divida ok">✓ NÃO DEVE</div>';
+      situacao = '<h3 class="al-situacao al-resposta al-situacao--bom">Não deve</h3>';
     }
-
-    var qClasse = classeQualidade(c.qualidade);
-    var qTxt = c.qualidade !== null ? (c.qualidade + '%') : '—';
-
+    var q = c.qualidade;
+    var qHtml = q !== null
+      ? '<p class="al-apoio">Qualidade de pagamento</p><p class="al-forte">' + q + '%</p><div class="al-barra" aria-hidden="true"><span style="width:' + Math.max(0, Math.min(100, q)) + '%"></span></div>'
+      : '<p class="al-apoio">Qualidade de pagamento</p><p class="al-forte">Sem dado</p>';
     return '' +
-      '<div class="card ' + classeRisco(c) + '">' +
-        (mostrarSimilar ? '<div class="similar">Parecido com o que você digitou:</div>' : '') +
-        '<div class="nome">' + (c.nome||'').trim() + '</div>' +
-        '<div class="linha">' + (enderecoCompleto || 'Endereço não cadastrado') + '</div>' +
-        dividaHtml +
-        '<div class="grid2">' +
-          '<div class="stat"><div class="rotulo">Última compra</div><div class="valor">' + (c.ultimaCompra || '—') + '</div></div>' +
-          '<div class="stat"><div class="rotulo">Qtd. compras</div><div class="valor">' + (c.qtdCompras || 0) + '</div></div>' +
-          '<div class="stat ' + qClasse + '" style="grid-column: 1 / -1;"><div class="rotulo">Qualidade de pagamento</div><div class="valor">' + qTxt + '</div></div>' +
+      '<section class="al-cartao ' + classeRisco(c).replace('risco-', 'al-risco-') + '" style="margin-bottom:10px">' +
+        '<div class="al-cartao__corpo al-pilha">' +
+          (mostrarSimilar ? '<p class="al-situacao al-situacao--atencao">Parecido com o que você digitou</p>' : '') +
+          '<h2 class="al-forte">' + esc((c.nome||'').trim()) + '</h2>' +
+          '<p class="al-apoio">' + esc(enderecoCompleto || 'Endereço não cadastrado') + '</p>' +
+          situacao +
         '</div>' +
-      '</div>';
+        '<div class="al-picote"></div>' +
+        '<div class="al-duas">' +
+          '<div class="al-cartao__corpo"><p class="al-apoio">Última compra</p><p class="al-forte al-mono">' + esc(c.ultimaCompra || '—') + '</p></div>' +
+          '<div class="al-cartao__corpo"><p class="al-apoio">Compras</p><p class="al-forte">' + (c.qtdCompras || 0) + '</p></div>' +
+        '</div>' +
+        '<div class="al-cartao__corpo al-pilha al-borda">' + qHtml + '</div>' +
+      '</section>';
   }
 
   function levenshtein(a, b) {
@@ -438,8 +358,8 @@
 
   var MODOS = {
     cpf: { label: 'CPF', placeholder: 'Digite o CPF', hint: 'Pode digitar com ou sem pontuação.', inputmode: 'numeric' },
-    nome: { label: 'Nome', placeholder: 'Digite o nome do cliente', hint: 'Se errar a digitação, mostra os mais parecidos.', inputmode: 'text' },
-    endereco: { label: 'Endereço', placeholder: 'Digite a rua, bairro ou cidade', hint: 'Se errar a digitação, mostra os mais parecidos.', inputmode: 'text' },
+    nome: { label: 'Nome', placeholder: 'Digite o nome do cliente', hint: 'Se errar uma letra, mostro os mais parecidos.', inputmode: 'text' },
+    endereco: { label: 'Endereço', placeholder: 'Digite a rua, bairro ou cidade', hint: 'Se errar uma letra, mostro os mais parecidos.', inputmode: 'text' },
   };
   var modoAtual = 'cpf';
   var buscaInput = document.getElementById('busca');
@@ -447,8 +367,8 @@
 
   document.querySelectorAll('.modos button').forEach(function(btn){
     btn.addEventListener('click', function(){
-      document.querySelectorAll('.modos button').forEach(function(b){ b.classList.remove('ativo'); });
-      btn.classList.add('ativo');
+      document.querySelectorAll('.modos button').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      btn.setAttribute('aria-pressed', 'true');
       modoAtual = btn.getAttribute('data-modo');
       var m = MODOS[modoAtual];
       buscaInput.placeholder = m.placeholder;
@@ -462,21 +382,20 @@
 
   function buscarPorCpf(termo, el) {
     var digitos = soDigitos(termo);
-    if (digitos.length < 3) { el.innerHTML = '<div class="vazio">Continue digitando o CPF.</div>'; return; }
+    if (digitos.length < 3) { el.innerHTML = '<div class="al-vazio"><p class="al-forte">Continue digitando o CPF.</p></div>'; return; }
 
     var achados = DATA.filter(function(c){ return c.cpf && c.cpf.indexOf(digitos) === 0; });
     if (achados.length === 0) {
       if (digitos.length === 11) {
-        el.innerHTML = '<div class="semResultado novo">' +
-          '<div class="titulo">✓ CPF não encontrado na base</div>' +
-          '<div class="sub">Esse CPF nunca comprou da Aliança — cliente novo, sem histórico registrado.</div>' +
-        '</div>';
+        el.innerHTML = '<section class="al-cartao"><div class="al-cartao__corpo al-pilha">' +
+          '<h3 class="al-situacao al-resposta al-situacao--bom">Cliente novo</h3>' +
+          '<p>Esse CPF nunca comprou da Aliança. Não tem histórico.</p></div></section>';
       } else {
-        el.innerHTML = '<div class="semResultado"><div class="titulo">Nenhum resultado</div><div class="sub">Continue digitando o CPF.</div></div>';
+        el.innerHTML = '<div class="al-vazio"><p class="al-forte">Nenhum cliente com esse CPF.</p><p class="al-apoio">Continue digitando.</p></div>';
       }
       return;
     }
-    el.innerHTML = '<div class="resultCount">' + achados.length + ' resultado(s)</div>' + achados.slice(0,25).map(function(c){return cardHtml(c,false);}).join('');
+    el.innerHTML = '<p class="al-apoio" style="margin:0 0 10px">' + achados.length + (achados.length === 1 ? ' cliente' : ' clientes') + '</p>' + achados.slice(0,25).map(function(c){return cardHtml(c,false);}).join('');
   }
 
   function buscarPorTexto(termo, el, campo) {
@@ -485,7 +404,7 @@
     var diretos = DATA.filter(function(c){ return c[campo].indexOf(termoN) >= 0; });
 
     if (diretos.length > 0) {
-      var html = '<div class="resultCount">' + diretos.length + ' resultado(s)' + (diretos.length > 25 ? ' — mostrando os 25 primeiros, refine a busca' : '') + '</div>';
+      var html = '<p class="al-apoio" style="margin:0 0 10px">' + diretos.length + (diretos.length === 1 ? ' cliente' : ' clientes') + (diretos.length > 25 ? '. Mostrando os 25 primeiros: digite mais para achar.' : '') + '</p>';
       html += diretos.slice(0, 25).map(function(c){return cardHtml(c,false);}).join('');
       el.innerHTML = html;
       return;
@@ -499,21 +418,20 @@
       }
       if (candidatos.length > 0) {
         candidatos.sort(function(a,b){ return a.score - b.score; });
-        var html2 = '<div class="resultCount">Nenhum resultado exato — mostrando ' + Math.min(candidatos.length,10) + ' mais parecido(s)</div>';
+        var html2 = '<p class="al-apoio" style="margin:0 0 10px">Não achei igual. Estes são os mais parecidos:</p>';
         html2 += candidatos.slice(0, 10).map(function(x){ return cardHtml(x.c, true); }).join('');
         el.innerHTML = html2;
         return;
       }
     }
 
-    el.innerHTML = '<div class="semResultado"><div class="titulo">Nenhum resultado</div>' +
-      '<div class="sub">Confira a digitação e tente de novo.</div></div>';
+    el.innerHTML = '<div class="al-vazio"><p class="al-forte">Não achei nenhum cliente.</p><p class="al-apoio">Confira o que você digitou.</p></div>';
   }
 
   function buscar(termo) {
     var el = document.getElementById('resultados');
     termo = (termo || '').trim();
-    if (!termo) { el.innerHTML = '<div class="vazio">Digite pra começar a buscar.</div>'; return; }
+    if (!termo) { el.innerHTML = '<div class="al-vazio"><p class="al-forte">Digite o CPF, o nome ou o endereço.</p><p class="al-apoio">O cliente aparece aqui.</p></div>'; return; }
 
     if (modoAtual === 'cpf') { buscarPorCpf(termo, el); return; }
     if (modoAtual === 'nome') { buscarPorTexto(termo, el, '_nomeN'); return; }
@@ -530,12 +448,12 @@
     var dia = new Date().toDateString() === d.toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
     return dia + ' às ' + hora(iso);
   }
-  function mostrarAviso(tipo, texto) { aviso.className = tipo || ''; aviso.textContent = texto || ''; }
+  function mostrarAviso(tipo, texto) { aviso.className = 'al-aviso' + (tipo ? ' ' + tipo : ''); aviso.textContent = texto || ''; }
   function mostrarDataDados(iso, offline) {
-    document.getElementById('dataGerado').textContent = (iso ? diaHora(iso) : '—') + (offline ? ' (offline)' : '');
+    document.getElementById('dataGerado').textContent = (iso ? diaHora(iso) : '—') + (offline ? ' (do celular)' : '');
     if (iso && (Date.now() - new Date(iso).getTime()) / 3600000 > HORAS_DADO_VELHO) {
-      mostrarAviso('velho', '⚠ Dados de ' + diaHora(iso) + ' — podem estar desatualizados. Aperte ↻ Atualizar; se não resolver, avise o escritório.');
-    } else if (aviso.className === 'velho') mostrarAviso('', '');
+      mostrarAviso('velho', 'Os dados são de ' + diaHora(iso) + ' e podem estar velhos. Aperte Atualizar. Se não resolver, avise o escritório.');
+    } else if (aviso.classList.contains('velho')) mostrarAviso('', '');
   }
 
   var acompanhando = null, pedidoEm = 0;
@@ -554,38 +472,38 @@
     }, 10000);
   }
   function verEstado(u, depoisDePedir) {
-    if (pedidoEm && (!u || new Date(u.inicio).getTime() < pedidoEm - 60000)) { pintarBotao('<span class="gira">↻</span> Começando…', true); acompanhar(); return; }
+    if (pedidoEm && (!u || new Date(u.inicio).getTime() < pedidoEm - 60000)) { pintarBotao('<span class="gira">↻</span> Começando', true); acompanhar(); return; }
     if (u && u.status !== 'completed') {
-      pintarBotao('<span class="gira">↻</span> Atualizando…', true);
-      mostrarAviso('info', 'Buscando no Opy (começou ' + hora(u.inicio) + ', leva uns 4 min). Pode continuar consultando.');
+      pintarBotao('<span class="gira">↻</span> Atualizando', true);
+      mostrarAviso('info', 'Buscando os dados novos. Começou às ' + hora(u.inicio) + ' e leva uns 4 minutos. Pode continuar consultando.');
       acompanhar(); return;
     }
     pararAcompanhar();
-    pintarBotao('↻ Atualizar', false);
+    pintarBotao('Atualizar', false);
     if (!depoisDePedir || !u) return;
     pedidoEm = 0;
-    if (u.conclusao === 'success') { mostrarAviso('info', '✓ Atualizado ' + diaHora(u.fim) + '.'); carregarDados(window.dbAuth).then(function(){ if (buscaInput.value) buscar(buscaInput.value); }); }
-    else mostrarAviso('velho', '⚠ A atualização não deu certo. Avise o escritório (pode ser o login do robô no Opy).');
+    if (u.conclusao === 'success') { mostrarAviso('info', 'Atualizado ' + diaHora(u.fim) + '.'); carregarDados(window.dbAuth).then(function(){ if (buscaInput.value) buscar(buscaInput.value); }); }
+    else mostrarAviso('velho', 'A atualização não deu certo. Avise o escritório.');
   }
   btnAtualizar.addEventListener('click', function(){
-    pintarBotao('<span class="gira">↻</span> Pedindo…', true);
+    pintarBotao('<span class="gira">↻</span> Pedindo', true);
     chamarAtualizacao('disparar').then(function(r){
       if (r.recente) {
         var min = Math.max(1, Math.round((Date.now() - new Date(r.ultima.fim).getTime()) / 60000));
-        mostrarAviso('info', 'Já foi atualizado há ' + min + ' min (' + hora(r.ultima.fim) + '). Pode buscar — o dado está novo.');
-        pintarBotao('↻ Atualizar', false); return;
+        mostrarAviso('info', 'Já foi atualizado há ' + min + ' min, às ' + hora(r.ultima.fim) + '. Pode buscar: o dado está novo.');
+        pintarBotao('Atualizar', false); return;
       }
       if (r.jaRodando) { verEstado(r.ultima, true); return; }
       pedidoEm = new Date(r.em).getTime();
       verEstado(null, true);
     }).catch(function(){
-      pintarBotao('↻ Atualizar', false);
-      mostrarAviso('velho', '⚠ Não consegui pedir a atualização. Confira a internet e tente de novo.');
+      pintarBotao('Atualizar', false);
+      mostrarAviso('velho', 'Não deu para pedir a atualização. Confira a internet e aperte Atualizar de novo.');
     });
   });
   function iniciarBotao() {
     chamarAtualizacao('estado').then(function(r){ verEstado(r.ultima, false); })
-      .catch(function(e){ if (e.status === 401 || e.status === 403) btnAtualizar.style.display = 'none'; else pintarBotao('↻ Atualizar', false); });
+      .catch(function(e){ if (e.status === 401 || e.status === 403) btnAtualizar.style.display = 'none'; else pintarBotao('Atualizar', false); });
   }
 
   var timer = null;
@@ -595,6 +513,12 @@
   });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-acao="tentar"]');
+    if (!t || !window.dbAuth) return;
+    carregarDados(window.dbAuth, true);
+  });
 
   iniciarLoginGate(function(){
     document.getElementById('recarregarTudo').addEventListener('click', function(e){ e.preventDefault(); carregarDados(window.dbAuth, true); });
